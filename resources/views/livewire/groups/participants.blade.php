@@ -17,11 +17,12 @@
                             <p class="truncate text-xs text-muted">{{ $participant->user->email }}</p>
                         @endif
                         <div class="mt-1 flex flex-wrap gap-1.5 text-[11px] font-semibold">
-                            @if ($participant->hasCompleteWishlist())
-                                <span class="tonal-success rounded-full px-2 py-0.5">{{ __('Lista completa') }}</span>
+                            @if ($participant->isReady())
+                                <span class="tonal-success rounded-full px-2 py-0.5">{{ __('Pronto(a)') }}</span>
                             @else
-                                <span class="tonal-warning rounded-full px-2 py-0.5">{{ __('Lista :count/3', ['count' => $participant->wishlist_items_count]) }}</span>
+                                <span class="tonal-warning rounded-full px-2 py-0.5">{{ __('Não está pronto(a)') }}</span>
                             @endif
+                            <span class="tonal-secondary rounded-full px-2 py-0.5">{{ trans_choice('{0} Sem links|{1} 1 link|[2,*] :count links', $participant->wishlist_items_count ?? 0, ['count' => $participant->wishlist_items_count ?? 0]) }}</span>
                             @unless ($participant->user->hasVerifiedEmail())
                                 <span class="tonal-warning rounded-full px-2 py-0.5">{{ __('E-mail não confirmado') }}</span>
                             @endunless

@@ -27,11 +27,18 @@ final class ParticipantFactory extends Factory
         ];
     }
 
-    public function withWishlist(int $items = 3): static
+    /**
+     * Creates $items wishlist entries; the participant is marked ready (RN41) when $ready and the list is not empty.
+     */
+    public function withWishlist(int $items = 3, bool $ready = true): static
     {
-        return $this->afterCreating(function (Participant $participant) use ($items): void {
+        return $this->afterCreating(function (Participant $participant) use ($items, $ready): void {
             for ($position = 1; $position <= $items; $position++) {
                 WishlistItem::factory()->for($participant)->create(['position' => $position]);
+            }
+
+            if ($ready && $items > 0) {
+                $participant->update(['ready_at' => now()]);
             }
         });
     }

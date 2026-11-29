@@ -145,16 +145,26 @@ it('scopes groups visible to and owned by a user', function (): void {
 });
 
 it('counts wishlist items with or without the aggregate loaded', function (): void {
-    $participant = Participant::factory()->withWishlist(2)->create();
+    $participant = Participant::factory()->withWishlist(0)->create();
 
-    expect($participant->wishlistCount())->toBe(2)
-        ->and($participant->hasCompleteWishlist())->toBeFalse();
+    expect($participant->wishlistCount())->toBe(0)
+        ->and($participant->hasWishlist())->toBeFalse();
 
     $loaded = Participant::query()->withCount('wishlistItems')->find($participant->id);
-    WishlistItem::factory()->for($participant)->create(['position' => 3]);
+    WishlistItem::factory()->for($participant)->create(['position' => 1]);
 
-    expect($loaded->wishlistCount())->toBe(2)
-        ->and($participant->fresh()->hasCompleteWishlist())->toBeTrue();
+    expect($loaded->wishlistCount())->toBe(0)
+        ->and($participant->fresh()->hasWishlist())->toBeTrue();
+});
+
+it('RN41: is ready only when marked and with at least one item', function (): void {
+    $unmarked = Participant::factory()->withWishlist(2, ready: false)->create();
+    $ready = Participant::factory()->withWishlist(1)->create();
+    $emptyButMarked = Participant::factory()->create(['ready_at' => now()]);
+
+    expect($unmarked->fresh()->isReady())->toBeFalse()
+        ->and($ready->fresh()->isReady())->toBeTrue()
+        ->and($emptyButMarked->isReady())->toBeFalse();
 });
 
 it('describes wishlist items by label or domain', function (): void {

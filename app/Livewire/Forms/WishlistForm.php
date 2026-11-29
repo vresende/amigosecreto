@@ -18,6 +18,8 @@ final class WishlistForm extends Form
      */
     public array $items = [];
 
+    public bool $ready = false;
+
     public function fillFrom(Participant $participant): void
     {
         $this->items = array_values($participant->wishlistItems
@@ -27,6 +29,8 @@ final class WishlistForm extends Form
         while (count($this->items) < Participant::MIN_WISHLIST_ITEMS) {
             $this->items[] = ['url' => '', 'label' => ''];
         }
+
+        $this->ready = $participant->ready_at !== null;
     }
 
     public function add(): void
@@ -73,6 +77,7 @@ final class WishlistForm extends Form
             'items' => ['array', 'min:'.Participant::MIN_WISHLIST_ITEMS, 'max:'.Participant::MAX_WISHLIST_ITEMS],
             'items.*.url' => ['required', 'string', 'max:'.Url::MAX_LENGTH, $this->httpUrl(), $this->notDuplicated()],
             'items.*.label' => ['nullable', 'string', 'max:80'],
+            'ready' => ['boolean'],
         ];
     }
 

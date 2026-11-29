@@ -21,8 +21,8 @@ final readonly class CheckDrawReadiness
         return new DrawReadiness(
             participantsCount: $participants->count(),
             minParticipants: Group::MIN_PARTICIPANTS,
-            incompleteWishlists: array_values($participants
-                ->reject(fn (Participant $participant): bool => $participant->hasCompleteWishlist())
+            notReady: array_values($participants
+                ->reject(fn (Participant $participant): bool => $participant->isReady())
                 ->map(fn (Participant $participant): string => $participant->user->name)
                 ->all()),
             unverifiedEmails: array_values($participants

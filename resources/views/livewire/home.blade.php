@@ -31,10 +31,10 @@
         </a>
     @endforeach
 
-    @foreach ($summary->incompleteWishlists as $group)
+    @foreach ($summary->pendingReadiness as $group)
         <a href="{{ route('wishlist.edit', $group) }}" wire:navigate class="tonal-warning flex items-center gap-3 rounded-card p-4">
             <x-ts-icon name="exclamation-triangle" class="size-6 shrink-0" />
-            <span class="flex-1 text-sm font-medium">{{ __('Complete sua lista de desejos em :title', ['title' => $group->title]) }}</span>
+            <span class="flex-1 text-sm font-medium">{{ __('Finalize sua lista e marque-se como pronto(a) em :title', ['title' => $group->title]) }}</span>
             <x-ts-icon name="chevron-right" class="size-5" />
         </a>
     @endforeach

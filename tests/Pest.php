@@ -18,7 +18,7 @@ pest()->beforeEach(function (): void {
 
 /**
  * Creates an open group whose owner participates, with $participants people in total,
- * all of them with a complete wishlist and verified e-mail.
+ * all of them ready (RN41) with a 3-item wishlist and verified e-mail.
  */
 function createReadyGroup(int $participants = 3, ?User $owner = null): Group
 {
@@ -31,11 +31,11 @@ function createReadyGroup(int $participants = 3, ?User $owner = null): Group
     return $group->refresh();
 }
 
-function participantOf(Group $group, ?User $user = null, int $wishlistItems = 3): Participant
+function participantOf(Group $group, ?User $user = null, int $wishlistItems = 3, bool $ready = true): Participant
 {
     return Participant::factory()
         ->for($group)
         ->for($user ?? User::factory()->create())
-        ->withWishlist($wishlistItems)
+        ->withWishlist($wishlistItems, $ready)
         ->create();
 }

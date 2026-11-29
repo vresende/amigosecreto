@@ -67,6 +67,32 @@
         <div class="tonal-secondary rounded-card p-4 text-sm font-medium">{{ __('Este amigo secreto foi cancelado.') }}</div>
     @endif
 
+    {{-- My readiness (participant, open) --}}
+    @if ($this->participant && $group->isOpen())
+        @php($me = $this->participant)
+        <section @class(['flex items-center gap-3 rounded-card p-4', 'tonal-success' => $me->isReady(), 'tonal-warning' => ! $me->isReady()])>
+            <x-ts-icon :name="$me->isReady() ? 'check-circle' : 'clock'" class="size-6 shrink-0" />
+            <div class="min-w-0 flex-1 text-sm">
+                @if ($me->isReady())
+                    <p class="font-semibold">{{ __('Você está pronto(a) para o sorteio') }}</p>
+                    <p class="text-xs opacity-80">{{ __('Ainda dá para editar sua lista quando quiser.') }}</p>
+                @elseif (! $me->hasWishlist())
+                    <p class="font-semibold">{{ __('Adicione pelo menos um link à sua lista') }}</p>
+                    <p class="text-xs opacity-80">{{ __('Depois marque que está pronto(a) para o sorteio.') }}</p>
+                @else
+                    <p class="font-semibold">{{ __('Você ainda não marcou que está pronto(a)') }}</p>
+                    <p class="text-xs opacity-80">{{ __('O sorteio só acontece quando todos estiverem prontos.') }}</p>
+                @endif
+            </div>
+            @if ($me->hasWishlist())
+                <x-ts-button wire:click="toggleReady" loading="toggleReady" sm :outline="$me->isReady()"
+                             :text="$me->isReady() ? __('Desmarcar') : __('Estou pronto(a)')" />
+            @else
+                <x-ts-button href="{{ route('wishlist.edit', $group) }}" sm :text="__('Adicionar links')" />
+            @endif
+        </section>
+    @endif
+
     {{-- Readiness (owner, open) --}}
     @if ($this->readiness)
         @php($readiness = $this->readiness)
@@ -74,10 +100,10 @@
             <ul>
                 <x-app.checklist-item :done="$readiness->hasEnoughParticipants()"
                     :label="__('Pelo menos :min participantes (atual: :count)', ['min' => $readiness->minParticipants, 'count' => $readiness->participantsCount])" />
-                <x-app.checklist-item :done="$readiness->incompleteWishlists === []"
-                    :label="__('Todas as listas de desejos completas (:done de :total)', ['done' => $readiness->completeWishlistsCount(), 'total' => $readiness->participantsCount])">
-                    @if ($readiness->incompleteWishlists !== [])
-                        <p class="text-xs text-muted">{{ __('Faltam: :names', ['names' => implode(', ', $readiness->incompleteWishlists)]) }}</p>
+                <x-app.checklist-item :done="$readiness->notReady === []"
+                    :label="__('Todos prontos para o sorteio (:done de :total)', ['done' => $readiness->readyCount(), 'total' => $readiness->participantsCount])">
+                    @if ($readiness->notReady !== [])
+                        <p class="text-xs text-muted">{{ __('Faltam: :names', ['names' => implode(', ', $readiness->notReady)]) }}</p>
                     @endif
                 </x-app.checklist-item>
                 <x-app.checklist-item :done="$readiness->unverifiedEmails === []"

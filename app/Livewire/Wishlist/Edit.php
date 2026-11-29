@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Wishlist;
 
+use App\Actions\Wishlist\SetReadiness;
 use App\Actions\Wishlist\SyncWishlist;
 use App\Livewire\Concerns\RedirectsWithToast;
 use App\Livewire\Concerns\ResolvesUser;
@@ -11,7 +12,6 @@ use App\Livewire\Forms\WishlistForm;
 use App\Models\Group;
 use App\Models\Participant;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -51,14 +51,25 @@ final class Edit extends Component
         $this->form->move($index, 1);
     }
 
-    public function save(SyncWishlist $sync): void
+    public function save(SyncWishlist $sync, SetReadiness $setReadiness): void
     {
         $this->authorize('manageWishlist', $this->group);
 
         $this->form->validate();
 
-        if ($this->attempt(fn (): Collection => $sync->handle($this->participant(), $this->form->toData()))) {
-            $this->flashSuccess(__('Lista de desejos salva!'));
+        $saved = $this->attempt(function () use ($sync, $setReadiness): void {
+            $participant = $this->participant();
+            $sync->handle($participant, $this->form->toData());
+
+            if ($participant->group->isOpen()) {
+                $setReadiness->handle($participant, $this->form->ready);
+            }
+        });
+
+        if ($saved) {
+            $this->flashSuccess($this->form->ready && $this->group->isOpen()
+                ? __('Lista salva! Você está pronto(a) para o sorteio.')
+                : __('Lista de desejos salva!'));
             $this->redirectRoute('groups.show', $this->group, navigate: true);
         }
     }

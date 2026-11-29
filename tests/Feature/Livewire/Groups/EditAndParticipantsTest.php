@@ -56,13 +56,15 @@ describe('Participants', function (): void {
     it('lists participants; e-mails only for the owner', function (): void {
         $group = createReadyGroup(3);
         $member = $group->participants->last()->user;
-        participantOf($group, User::factory()->unverified()->create(['name' => 'Edu Rocha']), 1);
+        participantOf($group, User::factory()->unverified()->create(['name' => 'Edu Rocha']), 1, ready: false);
 
         Livewire::actingAs($group->owner)->test(Participants::class, ['group' => $group])
             ->assertSee('4 participantes')
             ->assertSee($member->email)
             ->assertSee('Organizador')
-            ->assertSee('Lista 1/3')
+            ->assertSee('Não está pronto(a)')
+            ->assertSee('1 link')
+            ->assertSee('Pronto(a)')
             ->assertSee('E-mail não confirmado')
             ->assertSee('Reenviar confirmação');
 

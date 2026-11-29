@@ -36,12 +36,12 @@ it('forbids strangers', function (): void {
 
 it('RN26/RN27/RN27a: shows the readiness checklist to the owner', function (): void {
     $group = Group::factory()->ownerParticipates(3)->create();
-    participantOf($group, User::factory()->create(['name' => 'Caio']), 1);
+    participantOf($group, User::factory()->create(['name' => 'Caio']), 1, ready: false);
     Invitation::factory()->for($group)->create();
 
     Livewire::actingAs($group->owner)->test(Show::class, ['group' => $group])
         ->assertSee('Pelo menos 3 participantes (atual: 2)')
-        ->assertSee('Todas as listas de desejos completas (1 de 2)')
+        ->assertSee('Todos prontos para o sorteio (1 de 2)')
         ->assertSee('Faltam: Caio')
         ->assertSee('Convites pendentes: 1')
         ->assertSeeHtml('disabled');
@@ -185,4 +185,38 @@ it('RN31: exposes no delivery list outside the owner drawn view', function (): v
 
     expect($owner->instance()->deliveries())->toBeEmpty()
         ->and($member->instance()->deliveries())->toBeEmpty();
+});
+
+it('RN41: lets a participant mark and unmark themselves as ready', function (): void {
+    $group = Group::factory()->create();
+    $participant = participantOf($group, wishlistItems: 2, ready: false);
+
+    $component = Livewire::actingAs($participant->user)->test(Show::class, ['group' => $group])
+        ->assertSee('Você ainda não marcou que está pronto(a)')
+        ->call('toggleReady')
+        ->assertSee('Você está pronto(a) para o sorteio');
+
+    expect($participant->fresh()->isReady())->toBeTrue();
+
+    $component->call('toggleReady');
+    expect($participant->fresh()->ready_at)->toBeNull();
+});
+
+it('RN41: asks for a link before allowing readiness', function (): void {
+    $group = Group::factory()->create();
+    $participant = participantOf($group, wishlistItems: 0, ready: false);
+
+    Livewire::actingAs($participant->user)->test(Show::class, ['group' => $group])
+        ->assertSee('Adicione pelo menos um link à sua lista')
+        ->assertSee('Adicionar links')
+        ->call('toggleReady')
+        ->assertDispatched('ts-ui:toast');
+
+    expect($participant->fresh()->ready_at)->toBeNull();
+});
+
+it('forbids marking readiness for someone who does not participate', function (): void {
+    $group = Group::factory()->create();
+
+    Livewire::actingAs($group->owner)->test(Show::class, ['group' => $group])->call('toggleReady')->assertForbidden();
 });

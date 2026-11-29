@@ -27,7 +27,7 @@ Aplicação web, com comportamento de **aplicativo mobile**, para criar e gerenc
 1. Recebe o e-mail e toca em **"Aceitar convite"** (link com token único).
 2. Se **não tem conta**: vê o formulário de cadastro com o e-mail já preenchido e bloqueado; informa nome, senha e confirmação. A conta é criada já com e-mail verificado (o token prova a posse do e-mail).
 3. Se **já tem conta**: faz login e o convite é aceito.
-4. É levado ao cadastro da lista de desejos (3 a 5 links).
+4. É levado ao cadastro da lista de desejos (1 a 5 links) e marca que está pronto(a) para o sorteio.
 
 ### J2b — Convidado entra pelo link compartilhado no WhatsApp
 1. Na tela do grupo, o organizador toca em **"Compartilhar no WhatsApp"**. O WhatsApp abre com uma mensagem pronta e o **link de convite do grupo** (o mesmo link serve para todos). No celular, também há o botão "Compartilhar…", que usa o menu nativo (Web Share API), e o botão "Copiar link".
@@ -90,14 +90,16 @@ Cada regra tem um ID e deve ter pelo menos um teste que a referencie no nome ou 
 
 ### Lista de desejos
 - **RN21** — A lista é **por participante e por grupo** (posso querer coisas diferentes em grupos diferentes).
-- **RN22** — De **3 a 5** itens. Cada item tem URL obrigatória (`http`/`https`, até 2048 caracteres) e um apelido opcional (até 80 caracteres).
+- **RN22** — De **1 a 5** itens (alterado em 2026-11-30; antes eram 3 a 5). Cada item tem URL obrigatória (`http`/`https`, até 2048 caracteres) e um apelido opcional (até 80 caracteres).
 - **RN23** — URLs duplicadas na mesma lista não são permitidas.
 - **RN24** — A lista pode ser editada a qualquer momento enquanto o grupo não estiver cancelado, inclusive depois do sorteio (o e-mail traz um retrato do momento do sorteio; o app mostra a versão atual).
+
+- **RN41** — O participante marca **"Estou pronto(a) para o sorteio"**, na lista de desejos ou na tela do grupo. Só é possível marcar com **pelo menos 1 link** salvo e enquanto o grupo está `open`; também dá para desmarcar. Editar a lista não desmarca a prontidão. O organizador vê quem está pronto.
 
 ### Sorteio
 - **RN25** — Só o organizador inicia o sorteio, e só com o grupo `open`.
 - **RN26** — São necessários **no mínimo 3 participantes**.
-- **RN27** — Todos os participantes precisam ter a lista de desejos completa (≥ 3 itens).
+- **RN27** — Todos os participantes precisam estar **prontos para o sorteio** (RN41).
 - **RN27a** — Todos os participantes precisam ter o **e-mail verificado** (relevante para quem entrou pelo link do grupo, RN38). O organizador vê quem falta e pode pedir o reenvio do e-mail de verificação dessas pessoas.
 - **RN28** — Convites pendentes não impedem o sorteio, mas o organizador é avisado e, ao confirmar, eles são revogados.
 - **RN29** — **Ninguém tira a si mesmo.** Todo participante dá exatamente um presente e recebe exatamente um presente.

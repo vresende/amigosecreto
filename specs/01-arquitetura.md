@@ -168,6 +168,8 @@ specs/
 | group_id | FK groups, cascade | |
 | user_id | FK users, cascade | |
 | joined_at | timestamp | |
+| verification_requested_at | timestamp null | último reenvio da confirmação de e-mail |
+| ready_at | timestamp null | RN41: pronto(a) para o sorteio |
 
 Únicos: `(group_id, user_id)`.
 

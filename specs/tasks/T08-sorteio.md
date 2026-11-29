@@ -44,7 +44,7 @@ O algoritmo é isolado e puro (sem banco), para permitir restrições na v2.
 ### T08.4 — UI na tela do grupo (owner, status `open`)
 - [ ] Card **"Prontidão do sorteio"** com `<x-app.checklist-item>`:
   - "Pelo menos 3 participantes (atual: N)";
-  - "Todas as listas de desejos completas (X de Y)", com os nomes pendentes ao expandir;
+  - "Todos prontos para o sorteio (X de Y)" (RN27/RN41), com os nomes pendentes ao expandir;
   - "Todos os e-mails confirmados (X de Y)" (RN27a, ver T06b.5), com os nomes pendentes ao expandir;
   - "Convites pendentes: N" (aviso, não bloqueia).
 - [ ] Botão **"Realizar sorteio"** (ícone `arrows-shuffle`), desabilitado enquanto não estiver pronto.

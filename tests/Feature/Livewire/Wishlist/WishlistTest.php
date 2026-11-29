@@ -13,29 +13,50 @@ function wishlistComponent(Group $group, User $user): Testable
     return Livewire::actingAs($user)->test(Edit::class, ['group' => $group]);
 }
 
-it('starts with three empty rows and saves the list', function (): void {
+it('RN22: starts with one row and saves a single link without marking ready', function (): void {
     $group = Group::factory()->create();
-    $participant = participantOf($group, wishlistItems: 0);
+    $participant = participantOf($group, wishlistItems: 0, ready: false);
 
     $this->actingAs($participant->user)->get(route('wishlist.edit', $group))
         ->assertOk()
         ->assertSee('Escolha presentes entre R$ 50,00 a R$ 100,00')
-        ->assertSee('0 de 3 links mínimos');
+        ->assertSee('Adicione de 1 a 5 links (0/5)')
+        ->assertSee('Estou pronto(a) para o sorteio');
 
     wishlistComponent($group, $participant->user)
-        ->assertCount('form.items', 3)
+        ->assertCount('form.items', 1)
+        ->assertSet('form.ready', false)
         ->set('form.items.0.url', 'https://loja.com/1')
         ->set('form.items.0.label', 'Livro')
-        ->set('form.items.1.url', 'https://loja.com/2')
-        ->set('form.items.2.url', 'https://loja.com/3')
         ->call('save')
         ->assertHasNoErrors()
         ->assertRedirect(route('groups.show', $group));
 
-    expect($participant->wishlistItems()->pluck('url')->all())->toBe(['https://loja.com/1', 'https://loja.com/2', 'https://loja.com/3']);
+    expect($participant->wishlistItems()->pluck('url')->all())->toBe(['https://loja.com/1'])
+        ->and($participant->fresh()->isReady())->toBeFalse();
 });
 
-it('RN22: adds up to five, removes down to three and reorders', function (): void {
+it('RN41: saves and marks the participant as ready', function (): void {
+    $group = Group::factory()->create();
+    $participant = participantOf($group, wishlistItems: 0, ready: false);
+
+    wishlistComponent($group, $participant->user)
+        ->set('form.items.0.url', 'https://loja.com/1')
+        ->set('form.ready', true)
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($participant->fresh()->isReady())->toBeTrue();
+
+    wishlistComponent($group, $participant->user)
+        ->assertSet('form.ready', true)
+        ->set('form.ready', false)
+        ->call('save');
+
+    expect($participant->fresh()->ready_at)->toBeNull();
+});
+
+it('RN22: adds up to five, removes and reorders', function (): void {
     $group = Group::factory()->create();
     $participant = participantOf($group, wishlistItems: 3);
     $urls = $participant->wishlistItems->pluck('url')->all();
@@ -44,7 +65,7 @@ it('RN22: adds up to five, removes down to three and reorders', function (): voi
         ->call('add')->call('add')->call('add')
         ->assertCount('form.items', 5)
         ->assertDontSee('Adicionar link')
-        ->call('remove', 4)->call('remove', 3)->call('remove', 2)
+        ->call('remove', 4)->call('remove', 3)
         ->assertCount('form.items', 3)
         ->call('moveDown', 0)
         ->call('moveUp', 1)
@@ -62,13 +83,18 @@ it('RN22/RN23: validates each item with its position', function (array $urls, st
     $participant = participantOf($group, wishlistItems: 0);
 
     $component = wishlistComponent($group, $participant->user);
+    foreach (array_keys($urls) as $index) {
+        if ($index > 0) {
+            $component->call('add');
+        }
+    }
     foreach ($urls as $index => $url) {
         $component->set("form.items.{$index}.url", $url);
     }
 
     $component->call('save')->assertHasErrors()->assertSee($message);
 })->with([
-    'missing' => [['https://loja.com/1', 'https://loja.com/2', ''], 'Informe o link do item 3.'],
+    'missing' => [[''], 'Informe o link do item 1.'],
     'javascript' => [['https://loja.com/1', 'javascript:alert(1)', 'https://loja.com/3'], 'O link do item 2 deve começar com http:// ou https://.'],
     'duplicate' => [['https://loja.com/1', 'https://loja.com/2', 'https://loja.com/1/'], 'O item 3 repete um link da lista.'],
 ]);
@@ -96,4 +122,18 @@ it('forbids a non participant reaching the component directly', function (): voi
     $group = Group::factory()->create();
 
     wishlistComponent($group, $group->owner)->assertForbidden();
+});
+
+it('RN22: never removes the last row', function (): void {
+    $group = Group::factory()->create();
+    $participant = participantOf($group, wishlistItems: 1);
+
+    wishlistComponent($group, $participant->user)->call('remove', 0)->assertCount('form.items', 1);
+});
+
+it('hides the readiness toggle after the draw', function (): void {
+    $group = Group::factory()->drawn()->create();
+    $participant = participantOf($group);
+
+    wishlistComponent($group, $participant->user)->assertDontSee('Estou pronto(a) para o sorteio');
 });

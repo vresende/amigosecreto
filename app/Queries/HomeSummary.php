@@ -34,8 +34,8 @@ final readonly class HomeSummary
             drawnGroupsToSee: $groups
                 ->filter(fn (Group $group): bool => $group->isDrawn() && $myParticipation($group) instanceof Participant)
                 ->values(),
-            incompleteWishlists: $groups
-                ->filter(fn (Group $group): bool => $group->isOpen() && $myParticipation($group)?->hasCompleteWishlist() === false)
+            pendingReadiness: $groups
+                ->filter(fn (Group $group): bool => $group->isOpen() && $myParticipation($group)?->isReady() === false)
                 ->values(),
             groups: $groups,
         );

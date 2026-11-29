@@ -40,7 +40,7 @@ it('Cadastro com sucesso', function (): void {
     expect(User::query()->where('email', 'ana@email.com')->exists())->toBeTrue();
 });
 
-it('Criar amigo secreto e cadastrar a lista de desejos', function (): void {
+it('Criar amigo secreto, cadastrar a lista e marcar como pronto', function (): void {
     $user = User::factory()->create(['email' => 'ana@email.com']);
     $this->actingAs($user);
 
@@ -60,15 +60,18 @@ it('Criar amigo secreto e cadastrar a lista de desejos', function (): void {
         ->press('Criar e enviar convites')
         ->assertSee('Minha lista de desejos')
         ->type('[id="form.items.0.url"]', 'https://loja.com/1')
+        ->press('Adicionar link')
         ->type('[id="form.items.1.url"]', 'https://loja.com/2')
-        ->type('[id="form.items.2.url"]', 'https://loja.com/3')
+        ->click('#ready-toggle')
         ->press('Salvar lista')
-        ->assertSee('Lista de desejos salva!')
+        ->assertSee('Lista salva! Você está pronto(a) para o sorteio.')
+        ->assertSee('Você está pronto(a) para o sorteio')
         ->assertSee('Compartilhar no WhatsApp')
         ->assertNoJavaScriptErrors();
 
-    $group = Group::query()->firstOrFail();
-    expect($group->participantFor($user)?->wishlistItems()->count())->toBe(3);
+    $participant = Group::query()->firstOrFail()->participantFor($user);
+    expect($participant?->wishlistItems()->count())->toBe(2)
+        ->and($participant?->isReady())->toBeTrue();
 });
 
 it('Novo usuário entra pelo link do WhatsApp', function (): void {

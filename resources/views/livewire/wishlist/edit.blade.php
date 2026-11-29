@@ -4,10 +4,7 @@
     <section class="app-card p-5">
         <p class="text-sm text-muted">{{ $group->title }}</p>
         <p class="font-medium text-heading">{{ __('Escolha presentes entre :range', ['range' => $group->valueRange()]) }}</p>
-        <div class="mt-3 h-2 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin="0" aria-valuemax="{{ $min }}" aria-valuenow="{{ min($filled, $min) }}">
-            <div class="h-full rounded-full bg-primary-500 transition-all" style="width: {{ min(100, (int) round($filled / $min * 100)) }}%"></div>
-        </div>
-        <p class="mt-1.5 text-xs text-muted">{{ __(':count de :min links mínimos', ['count' => min($filled, $min), 'min' => $min]) }}</p>
+        <p class="mt-2 text-xs text-muted">{{ __('Adicione de :min a :max links (:count/:max). Quanto mais opções, mais fácil para o seu amigo secreto 😉', ['min' => $min, 'max' => $max, 'count' => $filled]) }}</p>
     </section>
 
     @if ($group->isDrawn())
@@ -51,6 +48,13 @@
             <button type="button" wire:click="add" class="flex w-full items-center justify-center gap-2 rounded-card border-2 border-dashed border-primary-300 py-3 text-sm font-semibold text-primary-500">
                 <x-ts-icon name="plus" class="size-5" /> {{ __('Adicionar link') }}
             </button>
+        @endif
+
+        @if ($group->isOpen())
+            <div class="app-card p-4">
+                <x-ts-toggle id="ready-toggle" wire:model="form.ready" label="{{ __('Estou pronto(a) para o sorteio') }}" />
+                <p class="mt-1.5 text-xs text-muted">{{ __('Marque quando terminar. O sorteio só acontece quando todos estiverem prontos, e você ainda poderá editar a lista depois.') }}</p>
+            </div>
         @endif
 
         <div class="sticky bottom-24 pt-2">

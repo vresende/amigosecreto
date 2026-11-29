@@ -2,7 +2,7 @@
 
 - **Alvo de produção: PHP 8.3 (DirectAdmin) + MySQL.** O PHP local pode ser mais novo; não use recursos do PHP 8.4+. Rode as ferramentas com o PHP 8.3 quando possível.
 - **Os specs em `specs/` são a fonte da verdade.** Leia o spec da tarefa antes de mudar código e atualize-o se a implementação divergir.
-- Regras de negócio têm IDs (`RN01`…`RN40`); testes citam o ID no título.
+- Regras de negócio têm IDs (`RN01`…`RN41`); testes citam o ID no título.
 - Escrita no domínio só via Actions (`app/Actions`, classes `final readonly` com `handle()`); componentes Livewire chamam Actions.
 - O resultado do sorteio é secreto (RN31): nunca exponha `Assignment` fora das camadas permitidas no teste de arquitetura.
 - Qualidade: `composer test` (Pint, Rector, PHPStan max, 100% de cobertura de linhas e de tipos, testes de browser).

@@ -21,6 +21,16 @@ final class WishlistException extends DomainException
         return new self(__('O link :url está repetido na lista.', ['url' => $url]));
     }
 
+    public static function emptyList(): self
+    {
+        return new self(__('Adicione pelo menos um link antes de marcar que está pronto(a).'));
+    }
+
+    public static function readinessLocked(): self
+    {
+        return new self(__('Só é possível mudar a prontidão enquanto o amigo secreto está aberto.'));
+    }
+
     public static function groupCancelled(): self
     {
         return new self(__('Este amigo secreto foi cancelado.'));

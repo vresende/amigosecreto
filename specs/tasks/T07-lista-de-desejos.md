@@ -1,8 +1,10 @@
-# T07 — Lista de desejos (3 a 5 links)
+# T07 — Lista de desejos (1 a 5 links) e prontidão
 
 **Depende de:** T06
-**Regras:** RN21–RN24
-**Objetivo:** cada participante cadastra de 3 a 5 links de produtos que deseja ganhar, por grupo.
+**Regras:** RN21–RN24, RN41
+**Objetivo:** cada participante cadastra de 1 a 5 links de produtos que deseja ganhar, por grupo, e marca quando está pronto(a) para o sorteio.
+
+> **Alteração (2026-11-30):** o mínimo passou de 3 para **1** link, e foi criada a marcação "Estou pronto(a) para o sorteio" (RN41): Action `SetReadiness` e coluna `participants.ready_at`. Toggle na lista de desejos e botão na tela do grupo. O sorteio exige todos prontos (RN27). Os cenários abaixo com "3 links" valem como histórico; os testes seguem a regra nova.
 
 ## Subtasks
 
@@ -10,7 +12,7 @@
 - [ ] `WishlistItemData(url: string, label: ?string)`.
 - [ ] `SyncWishlist::handle(Participant $participant, list<WishlistItemData> $items): Collection<WishlistItem>`
   - Transação: apaga os itens atuais e recria com `position` 1..N na ordem recebida.
-  - Revalida: 3 ≤ N ≤ 5 (RN22), URLs `http`/`https` (RN22), sem duplicados após normalizar (trim e remoção da barra final) (RN23), grupo não cancelado (RN24).
+  - Revalida: 1 ≤ N ≤ 5 (RN22), URLs `http`/`https` (RN22), sem duplicados após normalizar (trim e remoção da barra final) (RN23), grupo não cancelado (RN24).
   - Exceções: `WishlistException::invalidCount(min, max)`, `invalidUrl(url)`, `duplicateUrl(url)`, `groupCancelled()`.
 
 ### T07.2 — Form object `WishlistForm`

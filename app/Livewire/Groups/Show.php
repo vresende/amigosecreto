@@ -12,6 +12,7 @@ use App\Actions\Participants\LeaveGroup;
 use App\Actions\ShareLink\BuildWhatsAppShareUrl;
 use App\Actions\ShareLink\GenerateShareLink;
 use App\Actions\ShareLink\ToggleShareLink;
+use App\Actions\Wishlist\SetReadiness;
 use App\Data\DrawReadiness;
 use App\Enums\NotificationStatus;
 use App\Livewire\Concerns\RedirectsWithToast;
@@ -113,6 +114,21 @@ final class Show extends Component
             $this->justDrawn = true;
             $this->success(__('Sorteio realizado! Os e-mails estão sendo enviados.'));
             unset($this->readiness, $this->deliveries);
+        }
+    }
+
+    public function toggleReady(SetReadiness $setReadiness): void
+    {
+        $participant = $this->participant();
+
+        abort_unless($participant instanceof Participant, 403);
+        $this->authorize('manageWishlist', $this->group);
+
+        $ready = $participant->ready_at === null;
+
+        if ($this->attempt(fn () => $setReadiness->handle($participant, $ready))) {
+            $this->success($ready ? __('Você está pronto(a) para o sorteio!') : __('Você não está mais marcado(a) como pronto(a).'));
+            unset($this->participant, $this->readiness);
         }
     }
 

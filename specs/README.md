@@ -31,7 +31,7 @@ Este diretório reúne a especificação completa do projeto. **Nenhum código d
 
 Legenda: ⬜ não iniciado · 🟨 em andamento · ✅ concluído
 
-> **Estado em 2026-11-29:** T01–T11 implementadas e verificadas (`composer test` verde: 433 testes em Arch/Unit/Feature/Browser, 100% de cobertura de linhas e de tipos, PHPStan nível máximo). T12 tem workflow de deploy, cron/agendador, trava de produção e guia em `docs/DEPLOY.md`, mas **ainda não foi executada no servidor**. Há também um ambiente Docker local (`docker-compose.yml`), que não estava no plano original.
+> **Estado em 2026-11-29:** T01–T11 implementadas e verificadas (`composer test` verde: 442 testes em Arch/Unit/Feature/Browser, 100% de cobertura de linhas e de tipos, PHPStan nível máximo). T12 tem workflow de deploy, cron/agendador, trava de produção e guia em `docs/DEPLOY.md`, mas **ainda não foi executada no servidor**. Há também um ambiente Docker local (`docker-compose.yml`), que não estava no plano original.
 
 ## Convenções dos specs
 

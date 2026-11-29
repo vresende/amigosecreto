@@ -12,14 +12,14 @@ final readonly class HomeSummaryData
     /**
      * @param  Collection<int, Group>  $groups
      * @param  Collection<int, Group>  $drawnGroupsToSee
-     * @param  Collection<int, Group>  $incompleteWishlists
+     * @param  Collection<int, Group>  $pendingReadiness
      */
     public function __construct(
         public int $ownedGroupsCount,
         public int $participatingGroupsCount,
         public ?Group $nextEvent,
         public Collection $drawnGroupsToSee,
-        public Collection $incompleteWishlists,
+        public Collection $pendingReadiness,
         public Collection $groups,
     ) {}
 }

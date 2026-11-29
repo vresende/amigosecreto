@@ -22,13 +22,14 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $user_id
  * @property CarbonImmutable $joined_at
  * @property CarbonImmutable|null $verification_requested_at
+ * @property CarbonImmutable|null $ready_at
  * @property int|null $wishlist_items_count
  * @property-read Group $group
  * @property-read User $user
  * @property-read Collection<int, WishlistItem> $wishlistItems
  * @property-read Assignment|null $givenAssignment
  */
-#[Fillable(['group_id', 'user_id', 'joined_at', 'verification_requested_at'])]
+#[Fillable(['group_id', 'user_id', 'joined_at', 'verification_requested_at', 'ready_at'])]
 final class Participant extends Model
 {
     /** @use HasFactory<ParticipantFactory> */
@@ -36,7 +37,7 @@ final class Participant extends Model
 
     use HasUlidRouteKey;
 
-    public const int MIN_WISHLIST_ITEMS = 3;
+    public const int MIN_WISHLIST_ITEMS = 1;
 
     public const int MAX_WISHLIST_ITEMS = 5;
 
@@ -77,9 +78,17 @@ final class Participant extends Model
         return $this->wishlist_items_count ?? $this->wishlistItems()->count();
     }
 
-    public function hasCompleteWishlist(): bool
+    public function hasWishlist(): bool
     {
         return $this->wishlistCount() >= self::MIN_WISHLIST_ITEMS;
+    }
+
+    /**
+     * RN41: the participant marked themselves as ready and has at least one wishlist item.
+     */
+    public function isReady(): bool
+    {
+        return $this->ready_at !== null && $this->hasWishlist();
     }
 
     /**
@@ -90,6 +99,7 @@ final class Participant extends Model
         return [
             'joined_at' => 'immutable_datetime',
             'verification_requested_at' => 'immutable_datetime',
+            'ready_at' => 'immutable_datetime',
         ];
     }
 }

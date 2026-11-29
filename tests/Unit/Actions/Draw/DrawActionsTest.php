@@ -29,14 +29,14 @@ describe('CheckDrawReadiness', function (): void {
 
     it('RN26/RN27/RN27a: reports every blocker with names', function (): void {
         $group = Group::factory()->create();
-        participantOf($group, User::factory()->create(['name' => 'Caio']), 1);
+        participantOf($group, User::factory()->create(['name' => 'Caio']), 1, ready: false);
         participantOf($group, User::factory()->unverified()->create(['name' => 'Edu']), 3);
         Invitation::factory()->for($group)->count(2)->create();
 
         $readiness = resolve(CheckDrawReadiness::class)->handle($group);
 
         expect($readiness->hasEnoughParticipants())->toBeFalse()
-            ->and($readiness->incompleteWishlists)->toBe(['Caio'])
+            ->and($readiness->notReady)->toBe(['Caio'])
             ->and($readiness->unverifiedEmails)->toBe(['Edu'])
             ->and($readiness->pendingInvitationsCount)->toBe(2);
     });
@@ -96,9 +96,9 @@ describe('DrawGroup', function (): void {
 
             return [$group, $group->owner];
         }, 'pelo menos 3 participantes'],
-        'incomplete wishlist' => [function (): array {
+        'participant not ready' => [function (): array {
             $group = createReadyGroup(3);
-            participantOf($group, User::factory()->create(['name' => 'Caio']), 2);
+            participantOf($group, User::factory()->create(['name' => 'Caio']), 2, ready: false);
 
             return [$group, $group->owner];
         }, 'Caio'],

@@ -7,13 +7,13 @@ namespace App\Data;
 final readonly class DrawReadiness
 {
     /**
-     * @param  list<string>  $incompleteWishlists
+     * @param  list<string>  $notReady
      * @param  list<string>  $unverifiedEmails
      */
     public function __construct(
         public int $participantsCount,
         public int $minParticipants,
-        public array $incompleteWishlists,
+        public array $notReady,
         public array $unverifiedEmails,
         public int $pendingInvitationsCount,
     ) {}
@@ -23,9 +23,9 @@ final readonly class DrawReadiness
         return $this->participantsCount >= $this->minParticipants;
     }
 
-    public function completeWishlistsCount(): int
+    public function readyCount(): int
     {
-        return $this->participantsCount - count($this->incompleteWishlists);
+        return $this->participantsCount - count($this->notReady);
     }
 
     public function verifiedEmailsCount(): int
@@ -49,8 +49,8 @@ final readonly class DrawReadiness
             $reasons[] = __('São necessários pelo menos :min participantes.', ['min' => $this->minParticipants]);
         }
 
-        if ($this->incompleteWishlists !== []) {
-            $reasons[] = __('Listas de desejos incompletas: :names.', ['names' => implode(', ', $this->incompleteWishlists)]);
+        if ($this->notReady !== []) {
+            $reasons[] = __('Ainda não estão prontos: :names.', ['names' => implode(', ', $this->notReady)]);
         }
 
         if ($this->unverifiedEmails !== []) {

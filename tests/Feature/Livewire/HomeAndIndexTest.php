@@ -20,13 +20,13 @@ it('shows the empty state for a new user', function (): void {
 it('shows pending wishlists, drawn shortcuts, stats and the verification banner', function (): void {
     $user = User::factory()->unverified()->create();
     $firma = Group::factory()->create(['title' => 'Firma', 'event_date' => now()->addDays(5)->toDateString()]);
-    participantOf($firma, $user, 1);
+    participantOf($firma, $user, 1, ready: false);
     $natal = Group::factory()->drawn()->create(['title' => 'Natal da Família']);
     participantOf($natal, $user);
     Group::factory()->for($user, 'owner')->withParticipants(5)->create(['title' => 'Turma']);
 
     Livewire::actingAs($user)->test(Home::class)
-        ->assertSee('Complete sua lista de desejos em Firma')
+        ->assertSee('Finalize sua lista e marque-se como pronto(a) em Firma')
         ->assertSee('Seu amigo secreto de Natal da Família já foi sorteado')
         ->assertSee('Confirme seu e-mail para participar dos sorteios.')
         ->assertSee('5 dias')
