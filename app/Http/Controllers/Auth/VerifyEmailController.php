@@ -13,7 +13,7 @@ final class VerifyEmailController
     {
         $request->fulfill();
 
-        return redirect()->intended(route('home', absolute: false))
+        return redirect()->intended(route('home'))
             ->with('status', __('E-mail confirmado!'));
     }
 }

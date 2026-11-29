@@ -37,7 +37,8 @@ final class AppServiceProvider extends ServiceProvider
         Date::use(CarbonImmutable::class);
         DB::prohibitDestructiveCommands($production);
 
-        if ($production) {
+        // Only force https when the configured URL is https (the site may start on plain http).
+        if ($production && str_starts_with(config()->string('app.url'), 'https://')) {
             URL::forceHttps();
         }
 

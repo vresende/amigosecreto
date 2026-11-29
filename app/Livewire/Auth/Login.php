@@ -43,7 +43,7 @@ final class Login extends Component
 
         Session::regenerate();
 
-        $this->redirectIntended(route('home', absolute: false), navigate: true);
+        $this->redirectIntended(route('home'), navigate: true);
     }
 
     public function render(): View

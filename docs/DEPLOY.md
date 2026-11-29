@@ -12,33 +12,37 @@ Guia da tarefa [T12](../specs/tasks/T12-deploy-directadmin.md). Hospedagem compa
 
 ## 2. Estrutura no servidor (uma vez)
 
+A aplicação roda na **subpasta** `http://viniciusresende.dev.br/amigosecreto`. O código fica **fora** do `public_html`; dentro dele há só uma pasta real com os arquivos públicos.
+
 ```
 /home/USUARIO/apps/amigosecreto/
   releases/          ← cada deploy cria uma pasta aqui
-  shared/.env        ← configuração de produção (fora do git)
-  shared/storage/    ← uploads, logs, cache e sessões persistentes
+  shared/.env        ← configuração de produção (fora do git; modelo: .env.production)
+  shared/storage/    ← logs, cache e sessões persistentes
   current → releases/<último>
-/home/USUARIO/domains/SEUDOMINIO/public_html → apps/amigosecreto/current/public
+/home/USUARIO/domains/viniciusresende.dev.br/public_html/amigosecreto/
+  index.php          ← aponta para apps/amigosecreto/current
+  .htaccess, build/, icons/, manifest.webmanifest, sw.js, offline.html
 ```
 
 ```bash
 mkdir -p ~/apps/amigosecreto/{releases,shared/storage}
 mkdir -p ~/apps/amigosecreto/shared/storage/{app/public,framework/{cache/data,sessions,views},logs}
-# troque public_html por um symlink (faça backup antes, se houver algo lá)
-mv ~/domains/SEUDOMINIO/public_html ~/domains/SEUDOMINIO/public_html.bak
-ln -s ~/apps/amigosecreto/current/public ~/domains/SEUDOMINIO/public_html
+mkdir -p ~/domains/viniciusresende.dev.br/public_html/amigosecreto
 ```
 
-> Se a hospedagem não aceitar symlink no `public_html`, copie o conteúdo de `public/` para lá e ajuste os caminhos de `index.php` para `../apps/amigosecreto/current/...`.
+> **Por que não usar symlink?** Testado num Apache: com `public_html/amigosecreto` como symlink para `public/`, o `mod_rewrite` responde 403 (`AH00037 Symbolic link not allowed`). Com pasta real e `index.php` ajustado, tudo funciona. O workflow de deploy já copia `public/` e reescreve o `index.php` a cada release.
 
 ## 3. `.env` de produção (`shared/.env`)
+
+O arquivo `.env.production`, local e fora do git, já tem os dados reais (banco, e-mail e uma `APP_KEY` nova). Envie esse arquivo para `~/apps/amigosecreto/shared/.env`. Referência dos campos:
 
 ```dotenv
 APP_NAME="Amigo Secreto"
 APP_ENV=production
 APP_KEY=            # gere uma vez com `php artisan key:generate --show` e GUARDE UM BACKUP
 APP_DEBUG=false
-APP_URL=https://seudominio.com.br
+APP_URL=http://viniciusresende.dev.br/amigosecreto   # https:// após ativar o SSL
 APP_LOCALE=pt_BR
 APP_FALLBACK_LOCALE=pt_BR
 APP_TIMEZONE=America/Sao_Paulo
@@ -83,7 +87,7 @@ O agendador processa a fila (`queue:work --stop-when-empty --max-time=55`) a cad
 
 ## 5. Deploy
 
-**Automático (recomendado):** configure os secrets do repositório (`DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_PATH`, `APP_URL`) e crie uma tag:
+**Automático (recomendado):** configure os secrets do repositório (`DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_PATH`, `DEPLOY_PUBLIC_PATH`, `APP_URL`) e crie uma tag:
 
 ```bash
 git tag v1.0.0 && git push origin v1.0.0

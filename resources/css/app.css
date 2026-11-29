@@ -1,4 +1,8 @@
 @import 'tailwindcss';
+@import '@fontsource/public-sans/latin-400.css';
+@import '@fontsource/public-sans/latin-500.css';
+@import '@fontsource/public-sans/latin-600.css';
+@import '@fontsource/public-sans/latin-700.css';
 @import '../../vendor/tallstackui/tallstackui/css/v4.css';
 
 @plugin '@tailwindcss/forms';

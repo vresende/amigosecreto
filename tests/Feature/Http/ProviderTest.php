@@ -7,9 +7,17 @@ use Illuminate\Support\Facades\URL;
 use Random\Engine\Secure;
 use Random\Randomizer;
 
+it('forces https only when the production url is https', function (): void {
+    app()->detectEnvironment(fn (): string => 'production');
+    config(['mail.default' => 'smtp', 'app.debug' => false, 'app.url' => 'http://exemplo.test']);
+
+    (new AppServiceProvider(app()))->boot();
+    expect(URL::to('/inicio'))->toStartWith('http://');
+});
+
 it('forces https and refuses unsafe settings in production', function (): void {
     app()->detectEnvironment(fn (): string => 'production');
-    config(['mail.default' => 'smtp', 'app.debug' => false]);
+    config(['mail.default' => 'smtp', 'app.debug' => false, 'app.url' => 'https://exemplo.test']);
 
     (new AppServiceProvider(app()))->boot();
 

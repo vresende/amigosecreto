@@ -1,9 +1,10 @@
 // Minimal service worker: network first for pages, offline fallback page.
-const CACHE = 'amigo-secreto-v1';
-const OFFLINE_URL = '/offline.html';
+// Paths are relative to this file, so the app also works from a subfolder.
+const CACHE = 'amigo-secreto-v2';
+const OFFLINE_URL = new URL('offline.html', self.location).href;
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([OFFLINE_URL, '/icons/icon-192.png'])));
+    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([OFFLINE_URL, new URL('icons/icon-192.png', self.location).href])));
     self.skipWaiting();
 });
 

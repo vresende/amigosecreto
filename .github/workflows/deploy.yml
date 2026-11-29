@@ -1,7 +1,8 @@
 name: Deploy (DirectAdmin)
 
 # Runs after a version tag (v*) or manually. Requires the secrets:
-# DEPLOY_HOST, DEPLOY_PORT, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_PATH (e.g. /home/user/apps/amigosecreto), APP_URL
+# DEPLOY_HOST, DEPLOY_PORT, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_PATH (e.g. /home/user/apps/amigosecreto),
+# DEPLOY_PUBLIC_PATH (e.g. /home/user/domains/example.com/public_html/amigosecreto) and APP_URL
 on:
   push:
     tags: ['v*']
@@ -40,6 +41,7 @@ jobs:
           PORT: ${{ secrets.DEPLOY_PORT }}
           USER: ${{ secrets.DEPLOY_USER }}
           BASE: ${{ secrets.DEPLOY_PATH }}
+          PUBLIC: ${{ secrets.DEPLOY_PUBLIC_PATH }}
         run: |
           install -m 600 /dev/null key && echo "$SSH_KEY" > key
           RELEASE="$(date +%Y%m%d%H%M%S)"
@@ -55,6 +57,11 @@ jobs:
             php artisan optimize
             php artisan storage:link || true
             ln -sfn $BASE/releases/$RELEASE $BASE/current
+            # Subfolder install: copy public/ into public_html/amigosecreto (a real folder, no symlink)
+            # and point its index.php to the current release.
+            mkdir -p $PUBLIC
+            rsync -a --delete --exclude index.php $BASE/current/public/ $PUBLIC/
+            sed \"s#__DIR__.'/../#'$BASE/current/#g\" $BASE/current/public/index.php > $PUBLIC/index.php
             php artisan queue:restart
             ls -1dt $BASE/releases/* | tail -n +6 | xargs -r rm -rf"
           rm key

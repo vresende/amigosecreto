@@ -1,18 +1,14 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
 import tailwindcss from '@tailwindcss/vite';
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+    // Relative URLs inside the built CSS/JS, so the app also works from a subfolder (/amigosecreto).
+    base: command === 'build' ? './' : undefined,
     plugins: [
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.js'],
             refresh: true,
-            fonts: [
-                bunny('Public Sans', {
-                    weights: [400, 500, 600, 700],
-                }),
-            ],
         }),
         tailwindcss(),
     ],
@@ -21,4 +17,4 @@ export default defineConfig({
             ignored: ['**/storage/framework/views/**'],
         },
     },
-});
+}));

@@ -30,7 +30,7 @@ describe('Login', function (): void {
             ->set('password', 'segredo123')
             ->call('login')
             ->assertHasNoErrors()
-            ->assertRedirect(route('home', absolute: false));
+            ->assertRedirect(route('home'));
 
         $this->assertAuthenticated();
     });

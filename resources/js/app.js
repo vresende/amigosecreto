@@ -74,5 +74,7 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () 
 document.addEventListener('livewire:navigated', () => applyTheme(readTheme()));
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    // The app may live in a subfolder (e.g. /amigosecreto), so resolve the worker from the base URL.
+    const base = document.querySelector('meta[name="app-base"]')?.content ?? '/';
+    window.addEventListener('load', () => navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch(() => {}));
 }
