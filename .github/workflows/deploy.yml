@@ -1,0 +1,63 @@
+name: Deploy (DirectAdmin)
+
+# Runs after a version tag (v*) or manually. Requires the secrets:
+# DEPLOY_HOST, DEPLOY_PORT, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_PATH (e.g. /home/user/apps/amigosecreto), APP_URL
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency: deploy-production
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, intl, bcmath, zip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build release
+        run: |
+          composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+          npm ci && npm run build
+          tar --exclude=node_modules --exclude=tests --exclude=.git --exclude=.env --exclude=storage \
+              -czf release.tgz .
+
+      - name: Upload and activate
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          PORT: ${{ secrets.DEPLOY_PORT }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          BASE: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          install -m 600 /dev/null key && echo "$SSH_KEY" > key
+          RELEASE="$(date +%Y%m%d%H%M%S)"
+          SSH="ssh -i key -p ${PORT:-22} -o StrictHostKeyChecking=accept-new $USER@$HOST"
+          scp -i key -P "${PORT:-22}" -o StrictHostKeyChecking=accept-new release.tgz "$USER@$HOST:/tmp/amigosecreto-$RELEASE.tgz"
+          $SSH "set -e
+            mkdir -p $BASE/releases/$RELEASE $BASE/shared/storage
+            tar -xzf /tmp/amigosecreto-$RELEASE.tgz -C $BASE/releases/$RELEASE && rm /tmp/amigosecreto-$RELEASE.tgz
+            ln -sfn $BASE/shared/.env $BASE/releases/$RELEASE/.env
+            rm -rf $BASE/releases/$RELEASE/storage && ln -sfn $BASE/shared/storage $BASE/releases/$RELEASE/storage
+            cd $BASE/releases/$RELEASE
+            php artisan migrate --force
+            php artisan optimize
+            php artisan storage:link || true
+            ln -sfn $BASE/releases/$RELEASE $BASE/current
+            php artisan queue:restart
+            ls -1dt $BASE/releases/* | tail -n +6 | xargs -r rm -rf"
+          rm key
+
+      - name: Smoke test
+        run: curl -fsS "${{ secrets.APP_URL }}/up"

@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        database: ['mysql:8.0', 'mariadb:10.6']
+
+    services:
+      db:
+        image: ${{ matrix.database }}
+        env:
+          MYSQL_ROOT_PASSWORD: secret
+          MYSQL_DATABASE: amigosecreto_test
+          MARIADB_ROOT_PASSWORD: secret
+          MARIADB_DATABASE: amigosecreto_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -psecret || healthcheck.sh --connect"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: secret
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, intl, bcmath, zip, sockets
+          coverage: pcov
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci
+          npm run build
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Lint (Pint, Rector, PHPStan max)
+        run: composer lint
+
+      - name: Type coverage (100%)
+        run: composer test:types
+
+      - name: Tests with line coverage (100%)
+        run: composer test:coverage
+
+      - name: Browser tests
+        run: |
+          npx playwright install --with-deps chromium
+          composer test:browser
+
+      - name: Upload browser screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-screenshots-${{ strategy.job-index }}
+          path: tests/Browser/Screenshots
+          if-no-files-found: ignore

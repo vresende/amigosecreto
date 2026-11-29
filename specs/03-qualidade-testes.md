@@ -91,7 +91,8 @@ describe('GenerateAssignments', function (): void {
 
 ## 5. Banco nos testes
 
-- **MySQL 8** em `testing` (banco `amigosecreto_test`) para paridade com a produção; local via DBngin, Herd Pro ou Docker.
+- **MySQL 8** em `testing` (banco `amigosecreto_test`) para paridade com a produção. Local: container MySQL na porta 3307 (padrão do `phpunit.xml`) ou o MySQL do `docker compose` (rodando `docker compose exec app php vendor/bin/pest`).
+- O `phpunit.xml` força `APP_ENV`, `DB_DATABASE`, `MAIL_MAILER`, `QUEUE_CONNECTION` etc. como `<env>` **e** `<server>` com `force="true"`. Sem isso, as variáveis do container venceriam e os testes rodariam no banco de desenvolvimento, porque o Laravel lê `$_SERVER` antes de `$_ENV`.
 - CI roda uma matriz com `mysql:8.0` e `mariadb:10.6` (o DirectAdmin costuma usar MariaDB).
 - `RefreshDatabase` e `--parallel` (um banco por processo, criado pelo Laravel).
 

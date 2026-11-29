@@ -6,14 +6,14 @@
 |--------|---------|------------|
 | Linguagem | **PHP 8.3** (versão do DirectAdmin) | Fixado em `composer.json` (`config.platform.php: "8.3.0"`), no PHPStan (`phpVersion: 80300`) e no Rector (set PHP 8.3). O PHP 8.5 local é só para rodar ferramentas: **proibido usar recursos do 8.4+** (property hooks, visibilidade assimétrica, `new` sem parênteses em encadeamento, `array_find` etc.). O CI roda em 8.3 |
 | Hospedagem | **DirectAdmin** (hospedagem compartilhada) | Decisão de 2026-11-29 para um projeto curto (~1 mês) e de custo baixo. A Laravel Cloud (Starter, ~US$ 5–13/mês) fica como alternativa futura: nesse caso, reescrever a T12 (fila gerenciada, agendamento diário, e-mail externo) |
-| Framework | Laravel (última versão estável) | Starter kit **não** é usado; a autenticação é escrita com Actions (T04) para manter o padrão e a cobertura |
-| Interatividade | Livewire (última estável) + Alpine.js | Componentes **baseados em classe** (facilita teste e cobertura de tipos) e navegação SPA com `wire:navigate` |
+| Framework | Laravel 13 (13.44 na instalação) | Starter kit **não** é usado; a autenticação é escrita com Actions (T04) para manter o padrão e a cobertura |
+| Interatividade | Livewire 4 + Alpine.js | Componentes **baseados em classe** (facilita teste e cobertura de tipos) e navegação SPA com `wire:navigate` |
 | CSS | Tailwind CSS v4 | Tokens de design via `@theme` (ver 02) |
 | Componentes UI | **TallStackUI** | Gratuito, completo (inputs, máscara de moeda, tags, modal/slide, toast, dialog) e usa **Tabler Icons**, o mesmo conjunto de ícones do Vuexy. Flux UI fica de fora porque vários componentes de que precisamos são pagos |
 | Banco | MySQL 8 (ou MariaDB ≥ 10.6 no DirectAdmin) | Não usar recursos exclusivos de MySQL 8 (ex.: `CHECK` dependente, funções JSON avançadas). Testes rodam em MySQL |
 | Fila | Driver `database` | Hospedagem compartilhada: o worker roda via cron/scheduler (ver T12) |
 | E-mail | SMTP da hospedagem | Mailables em Markdown, todos em fila |
-| Testes | Pest (última versão) + plugins: Laravel, Livewire, Type Coverage, Browser, Arch | Ver 03 |
+| Testes | Pest 4 + plugins: Laravel, Livewire, Type Coverage, Browser, Arch | Ver 03 |
 | Qualidade | Laravel Pint, Larastan (nível máximo), Rector | Ver 03 |
 
 ### Decisão: Actions próprias em vez de `r2luna/brain`
@@ -67,7 +67,9 @@ Regras (verificadas por testes de arquitetura no T02):
 
 ### DTOs
 
-`app/Data/{Contexto}/*Data.php`: classes `final readonly` com construtor promovido e um `static fromForm(...)` quando fizer sentido. Sem pacote externo.
+`app/Data/*Data.php` (pasta única, sem subpastas por contexto): classes `final readonly` com construtor promovido. Sem pacote externo. Criação e edição de grupo usam o mesmo `GroupData`; os e-mails de convite entram como parâmetro separado de `CreateGroup::handle()`.
+
+> **Divergências da implementação:** `ValidateGroupData` (Action) concentra RN06/RN07 para criar e editar; `HomeSummary` (`app/Queries`) atende o Início e a lista de grupos; não existe `AssignmentPolicy`, e o reenvio do resultado é a ability `resendAssignment` de `GroupPolicy`.
 
 ### Exceções de domínio
 

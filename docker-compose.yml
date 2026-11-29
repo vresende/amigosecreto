@@ -1,0 +1,85 @@
+# Ambiente local: `docker compose up -d` e acesse http://localhost:8000
+# E-mails (convites, sorteio, verificação) aparecem no Mailpit: http://localhost:8026
+# Portas configuráveis: APP_PORT, MAILPIT_PORT, MYSQL_PORT.
+name: amigosecreto
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  volumes:
+    - .:/var/www/html
+  environment: &app-env
+    APP_ENV: local
+    APP_DEBUG: "true"
+    APP_URL: http://localhost:8000
+    DB_CONNECTION: mysql
+    DB_HOST: mysql
+    DB_PORT: "3306"
+    DB_DATABASE: amigosecreto
+    DB_USERNAME: amigosecreto
+    DB_PASSWORD: secret
+    MAIL_MAILER: smtp
+    MAIL_HOST: mailpit
+    MAIL_PORT: "1025"
+    MAIL_SCHEME: ""
+    MAIL_USERNAME: ""
+    MAIL_PASSWORD: ""
+    QUEUE_CONNECTION: database
+  depends_on:
+    mysql:
+      condition: service_healthy
+    assets:
+      condition: service_completed_successfully
+
+services:
+  app:
+    <<: *app
+    environment:
+      <<: *app-env
+      CONTAINER_ROLE: app
+    ports:
+      - "${APP_PORT:-8000}:8000"
+
+  queue:
+    <<: *app
+    environment:
+      <<: *app-env
+      CONTAINER_ROLE: queue
+    command: ["php", "artisan", "queue:work", "--tries=3", "--sleep=1"]
+    restart: unless-stopped
+
+  assets:
+    image: node:22-bookworm-slim
+    working_dir: /app
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: sh -c "npm ci --no-audit --no-fund && npm run build"
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: amigosecreto
+      MYSQL_USER: amigosecreto
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: secret
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports:
+      - "${MYSQL_PORT:-33060}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-psecret"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "${MAILPIT_PORT:-8026}:8025"
+
+volumes:
+  mysql-data:

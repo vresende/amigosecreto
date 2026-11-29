@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#7367f0">
+    <title>Sem conexão · Amigo Secreto</title>
+    <style>
+        :root { color-scheme: light dark; }
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: 'Public Sans', system-ui, sans-serif; background: #f8f7fa; color: #6d6b77; text-align: center; padding: 16px; }
+        @media (prefers-color-scheme: dark) { body { background: #25293c; color: #acabc1; } h1 { color: #e1def5; } }
+        h1 { color: #444050; font-size: 1.4rem; }
+        img { width: 72px; height: 72px; border-radius: 18px; }
+        button { margin-top: 16px; background: #7367f0; color: #fff; border: 0; border-radius: 8px; padding: 12px 20px; font-weight: 600; font-size: 1rem; }
+    </style>
+</head>
+<body>
+    <main>
+        <img src="/icons/icon-192.png" alt="">
+        <h1>Você está sem conexão</h1>
+        <p>Verifique sua internet e tente novamente.</p>
+        <button type="button" onclick="location.reload()">Tentar de novo</button>
+    </main>
+</body>
+</html>

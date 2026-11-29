@@ -37,7 +37,9 @@ Cada cor semântica tem variante **tonal** (16% de opacidade) para badges e avat
 - Botão primário: `0 2px 6px 0 rgba(115,103,240,.3)`.
 
 ### Ícones
-**Tabler Icons** (nativo do TallStackUI). Ícones-chave: `gift` (marca/grupo), `home`, `users`, `user-circle`, `plus`, `mail`, `link`, `calendar-event`, `cash`, `arrows-shuffle` (sorteio), `lock` (sigilo), `check`, `alert-triangle`.
+> **Divergência:** a implementação usa **Heroicons** (o conjunto padrão do TallStackUI). Para usar Tabler seria preciso outro pacote (BladeUI) e remapear os ícones internos dos componentes. Os equivalentes usados são `gift`, `home`, `users`, `user-circle`, `plus`, `envelope`, `link`, `calendar-days`, `banknotes`, `arrows-right-left` (sorteio), `lock-closed` (sigilo), `check` e `exclamation-triangle`. O ícone do WhatsApp é um SVG próprio (`<x-app.whatsapp-icon>`).
+
+Plano original: **Tabler Icons**. Ícones-chave: `gift` (marca/grupo), `home`, `users`, `user-circle`, `plus`, `mail`, `link`, `calendar-event`, `cash`, `arrows-shuffle` (sorteio), `lock` (sigilo), `check`, `alert-triangle`.
 
 ### Tema escuro
 Segue `prefers-color-scheme` e tem alternância no Perfil, guardada em `localStorage` via Alpine (`dark` na tag `<html>`). Sem flash: script inline no `<head>`.

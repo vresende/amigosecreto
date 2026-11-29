@@ -46,6 +46,10 @@
 - [ ] Middleware de cabeçalhos de segurança (ver 01 §7).
 - [ ] Testes cobrindo o provider e o middleware (o código de base também entra nos 100%).
 
+### T01.5b — Ambiente Docker local (adicionado a pedido)
+- [x] `docker-compose.yml`: app (PHP 8.3, servidor embutido), worker da fila, build de assets (Node 22), MySQL 8 e Mailpit.
+- [x] O banco de teste `amigosecreto_test` é criado por `docker/mysql/init.sql`.
+
 ### T01.6 — CI
 - [ ] `.github/workflows/ci.yml` conforme `03-qualidade-testes.md` §6.
 - [ ] Badge de status no `README.md` do projeto.

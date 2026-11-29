@@ -15,21 +15,23 @@ Este diretório reúne a especificação completa do projeto. **Nenhum código d
 
 | ID | Tarefa | Depende de | Status |
 |----|--------|-----------|--------|
-| [T01](tasks/T01-setup-projeto.md) | Setup do projeto e ferramentas de qualidade | — | ⬜ |
-| [T02](tasks/T02-base-actions-arquitetura.md) | Base de Actions, DTOs, enums e testes de arquitetura | T01 | ⬜ |
-| [T03](tasks/T03-design-system-app-shell.md) | Design system, app shell mobile e PWA | T01 | ⬜ |
-| [T04](tasks/T04-autenticacao.md) | Autenticação (cadastro, login, senha, perfil) | T02, T03 | ⬜ |
-| [T05](tasks/T05-grupos.md) | Criação e gestão de grupos de amigo secreto | T04 | ⬜ |
-| [T06](tasks/T06-convites.md) | Convites por e-mail e aceite via link | T05 | ⬜ |
-| [T06b](tasks/T06b-link-whatsapp.md) | Link de convite do grupo e compartilhamento pelo WhatsApp | T06 | ⬜ |
-| [T07](tasks/T07-lista-de-desejos.md) | Lista de desejos (3 a 5 links) | T06 | ⬜ |
-| [T08](tasks/T08-sorteio.md) | Sorteio | T07 | ⬜ |
-| [T09](tasks/T09-notificacao-resultado.md) | E-mail com o resultado do sorteio | T08 | ⬜ |
-| [T10](tasks/T10-meu-amigo-secreto.md) | Tela "Meu amigo secreto" | T08 | ⬜ |
-| [T11](tasks/T11-inicio-dashboard.md) | Tela inicial (dashboard) e lista de grupos | T05–T10 | ⬜ |
-| [T12](tasks/T12-deploy-directadmin.md) | Deploy em hospedagem DirectAdmin | T01–T11 | ⬜ |
+| [T01](tasks/T01-setup-projeto.md) | Setup do projeto e ferramentas de qualidade | — | ✅ |
+| [T02](tasks/T02-base-actions-arquitetura.md) | Base de Actions, DTOs, enums e testes de arquitetura | T01 | ✅ |
+| [T03](tasks/T03-design-system-app-shell.md) | Design system, app shell mobile e PWA | T01 | ✅ |
+| [T04](tasks/T04-autenticacao.md) | Autenticação (cadastro, login, senha, perfil) | T02, T03 | ✅ |
+| [T05](tasks/T05-grupos.md) | Criação e gestão de grupos de amigo secreto | T04 | ✅ |
+| [T06](tasks/T06-convites.md) | Convites por e-mail e aceite via link | T05 | ✅ |
+| [T06b](tasks/T06b-link-whatsapp.md) | Link de convite do grupo e compartilhamento pelo WhatsApp | T06 | ✅ |
+| [T07](tasks/T07-lista-de-desejos.md) | Lista de desejos (3 a 5 links) | T06 | ✅ |
+| [T08](tasks/T08-sorteio.md) | Sorteio | T07 | ✅ |
+| [T09](tasks/T09-notificacao-resultado.md) | E-mail com o resultado do sorteio | T08 | ✅ |
+| [T10](tasks/T10-meu-amigo-secreto.md) | Tela "Meu amigo secreto" | T08 | ✅ |
+| [T11](tasks/T11-inicio-dashboard.md) | Tela inicial (dashboard) e lista de grupos | T05–T10 | ✅ |
+| [T12](tasks/T12-deploy-directadmin.md) | Deploy em hospedagem DirectAdmin | T01–T11 | 🟨 |
 
 Legenda: ⬜ não iniciado · 🟨 em andamento · ✅ concluído
+
+> **Estado em 2026-11-29:** T01–T11 implementadas e verificadas (`composer test` verde: 433 testes em Arch/Unit/Feature/Browser, 100% de cobertura de linhas e de tipos, PHPStan nível máximo). T12 tem workflow de deploy, cron/agendador, trava de produção e guia em `docs/DEPLOY.md`, mas **ainda não foi executada no servidor**. Há também um ambiente Docker local (`docker-compose.yml`), que não estava no plano original.
 
 ## Convenções dos specs
 

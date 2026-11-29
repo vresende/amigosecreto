@@ -26,7 +26,7 @@
 ### T09.3 — Atualização do status de envio
 - [ ] Listener de `MessageSent` (identifica o assignment por um header interno `X-Assignment-Id` com o id do assignment, sem expor o par) → `notification_status = sent`, `notified_at = now()`. O header é removido antes do envio real ou usa um id opaco (ULID do assignment), nunca o id do receiver.
 - [ ] Método `failed()` no Mailable/job → `notification_status = failed`.
-- [ ] Alternativa aceitável, se o listener ficar frágil: um job `SendAssignmentEmail` que envia com `Mail::to()->send()` (síncrono dentro do job) e atualiza o status depois. **Decidir na implementação e registrar aqui.**
+- [x] **Decisão tomada:** job `App\Jobs\SendAssignmentEmail` (`afterCommit`, 3 tentativas, backoff 60/300/900 s). Ele envia `SecretFriendDrawnMail` com `Mail::to()->send()` (o Mailable não é enfileirado) e marca `sent`; o método `failed()` marca `failed`. Assim não é preciso listener nem header interno.
 
 ### T09.4 — `ResendAssignmentNotification`
 - [ ] `handle(Assignment $assignment, User $actor): void` — o actor deve ser o owner (`resendAssignment`), o grupo deve estar `drawn`; marca `pending` e reenfileira. Limite: 1 reenvio a cada 10 min por assignment.

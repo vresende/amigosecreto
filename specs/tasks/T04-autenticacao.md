@@ -47,7 +47,7 @@ Cenário: Cadastro com sucesso
 
 Cenário: Senha fraca
   Quando me cadastro com a senha "abcdefgh"
-  Então vejo o erro "A senha deve conter pelo menos um número."
+  Então vejo o erro "O campo senha deve conter pelo menos um número." (texto do pacote de tradução pt-BR)
 
 Cenário: E-mail já cadastrado
   Dado que existe um usuário com e-mail "ana@email.com"
